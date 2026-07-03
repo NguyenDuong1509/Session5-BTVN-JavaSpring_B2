@@ -1,6 +1,8 @@
 package ra.demo.coursemanagement.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -8,6 +10,7 @@ import ra.demo.coursemanagement.model.entity.Course;
 import ra.demo.coursemanagement.model.request.CourseCreateRequest;
 import ra.demo.coursemanagement.model.request.CourseUpdateRequest;
 import ra.demo.coursemanagement.model.response.ApiResponse;
+import ra.demo.coursemanagement.model.response.CourseResponse;
 import ra.demo.coursemanagement.service.CourseService;
 
 import java.util.List;
@@ -23,9 +26,13 @@ public class CourseController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {
-        List<Course> data = courseService.getAllCourses();
-        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy danh sách khóa học thành công", data));
+    public ResponseEntity<ApiResponse<Page<CourseResponse>>> getAllCourses(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
+        Page<CourseResponse> data = courseService.getPagedCourses(page, size, sortBy, direction);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy danh sách khóa học theo trang thành công", data));
     }
 
     @GetMapping("/{id}")

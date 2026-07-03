@@ -3,11 +3,16 @@ package ra.demo.coursemanagement.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ra.demo.coursemanagement.exception.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import ra.demo.coursemanagement.model.entity.Course;
 import ra.demo.coursemanagement.model.entity.CourseStatus;
 import ra.demo.coursemanagement.model.entity.Instructor;
 import ra.demo.coursemanagement.model.request.CourseCreateRequest;
 import ra.demo.coursemanagement.model.request.CourseUpdateRequest;
+import ra.demo.coursemanagement.model.response.CourseResponse;
 import ra.demo.coursemanagement.repository.CourseRepository;
 import ra.demo.coursemanagement.repository.InstructorRepository;
 
@@ -51,6 +56,17 @@ public class CourseService {
         existing.setStatus(parseStatus(request.getStatus()));
         existing.setInstructor(instructor);
         return courseRepository.save(existing);
+    }
+
+    public Page<CourseResponse> getPagedCourses(int page, int size, String sortBy, Sort.Direction direction) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.max(size, 1);
+        String effectiveSortBy = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
+        Sort sort = Sort.by(direction == null ? Sort.Direction.DESC : direction, effectiveSortBy);
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+
+        return courseRepository.findAll(pageable)
+                .map(CourseResponse::fromEntity);
     }
 
     public Course deleteCourseById(Long id) {
